@@ -1,0 +1,63 @@
+﻿@model ToDo
+@{
+}
+<!DOCTYPE html>
+<html class="light" lang="tr">
+@await Html.PartialAsync("/Views/Gorev/Head.cshtml")
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+    <header class="bg-surface shadow-sm sticky top-0 z-50 flex items-center gap-3 w-full px-margin-mobile h-16">
+        <a asp-action="Index" class="p-2 rounded-full hover:bg-surface-container-low transition-colors text-on-surface-variant">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <h1 class="font-headline-sm text-headline-sm font-bold text-on-surface">Görevi Düzenle</h1>
+    </header>
+
+    <main class="flex-1 w-full max-w-[600px] mx-auto px-margin-mobile py-stack-lg">
+        <form asp-action="Edit" asp-route-id="@Model.ToDoId" method="post" class="space-y-stack-md">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ToDoId" />
+            <input type="hidden" asp-for="OlusturulmaTarihi" />
+            <input type="hidden" asp-for="TamamlanmaTarihi" />
+
+            <div asp-validation-summary="ModelOnly" class="text-error font-body-sm"></div>
+
+            <div>
+                <label asp-for="Baslik" class="block font-label-md text-label-md text-on-surface-variant mb-1">Başlık</label>
+                <input asp-for="Baslik"
+                       class="w-full h-12 px-4 bg-surface-container-lowest border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none transition-all duration-200 font-body-md text-on-surface" />
+                <span asp-validation-for="Baslik" class="text-error font-body-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Aciklama" class="block font-label-md text-label-md text-on-surface-variant mb-1">Açıklama</label>
+                <textarea asp-for="Aciklama" rows="4"
+                          class="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none transition-all duration-200 font-body-md text-on-surface"></textarea>
+                <span asp-validation-for="Aciklama" class="text-error font-body-sm"></span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <input asp-for="Onemli" type="checkbox"
+                       class="w-5 h-5 rounded-md border-outline-variant text-primary focus:ring-primary" />
+                <label asp-for="Onemli" class="font-body-md text-on-surface">Önemli</label>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <input asp-for="Tamamlandi" type="checkbox"
+                       class="w-5 h-5 rounded-md border-outline-variant text-secondary focus:ring-secondary" />
+                <label asp-for="Tamamlandi" class="font-body-md text-on-surface">Tamamlandı</label>
+            </div>
+
+            <div class="flex gap-3 pt-stack-md">
+                <button type="submit"
+                        class="flex-1 h-12 bg-primary text-on-primary rounded-xl font-label-lg shadow-sm hover:bg-primary-container transition-colors">
+                    Kaydet
+                </button>
+                <a asp-action="Index"
+                   class="flex-1 h-12 flex items-center justify-center bg-surface-container text-on-surface-variant border border-outline-variant rounded-xl font-label-lg hover:bg-surface-container-high transition-colors">
+                    İptal
+                </a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

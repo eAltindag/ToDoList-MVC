@@ -1,0 +1,132 @@
+﻿@model IEnumerable<ToDo>
+@{
+}
+<!DOCTYPE html>
+<html class="light" lang="tr" style="">
+@await Html.PartialAsync("/Views/Gorev/Head.cshtml")
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+    <!-- TopAppBar -->
+    <header class="bg-surface shadow-sm sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile h-16">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-bold text-label-md">
+                AD
+            </div>
+            <h1 class="font-headline-sm text-headline-sm font-bold text-on-surface">Görevlerim</h1>
+        </div>
+        <button class="p-2 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface-variant">
+            <span class="material-symbols-outlined">more_vert</span>
+        </button>
+    </header>
+    <main class="flex-1 w-full max-w-[1200px] mx-auto px-margin-mobile py-stack-lg pb-32">
+        <!-- Quick Input Area -->
+        <section class="mb-stack-lg">
+    <form asp-action="Create" method="post" class="relative group">
+        @Html.AntiForgeryToken()
+        <input name="Baslik"
+               class="w-full h-14 pl-4 pr-14 bg-surface-container-lowest border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none transition-all duration-200 font-body-md text-on-surface shadow-sm"
+               placeholder="Yeni Görev Ekle"
+               type="text"
+               required>
+        <button type="submit"
+                class="absolute right-2 top-2 w-10 h-10 bg-primary text-on-primary rounded-lg flex items-center justify-center hover:bg-primary-container transition-colors shadow-sm">
+            <span class="material-symbols-outlined">add</span>
+        </button>
+    </form>
+</section>
+        <!-- Filters -->
+        <section class="mb-stack-lg overflow-x-auto flex gap-2 scroll-hide">
+            <a asp-action="Index" asp-route-filter="all" class="px-6 py-2 rounded-full ...">Hepsi</a>
+<a asp-action="Index" asp-route-filter="pending" class="px-6 py-2 rounded-full ...">Bekleyen</a>
+<a asp-action="Index" asp-route-filter="done" class="px-6 py-2 rounded-full ...">Tamamlanan</a>
+        </section>
+        <!-- Task List -->
+        <div class="space-y-stack-md">
+            @if (!Model.Any())
+                {
+                <div class="mt-stack-lg flex flex-col items-center justify-center text-center p-gutter">
+                    <div class="w-48 h-48 mb-4 opacity-20"></div>
+                    <p class="text-on-surface-variant font-body-md">Henüz görev yok</p>
+                </div>
+                }
+                else
+                {
+                    @foreach(var todo in Model)
+                    {
+                        <div class="task-card flex items-center bg-surface-container-lowest p-4 rounded-xl border border-outline-variant relative overflow-hidden group @(todo.Onemli ? "" : "opacity-80")">
+                <div class="absolute left-0 top-0 bottom-0 w-1 @(todo.Onemli ? "bg-primary" : "bg-outline")"></div>
+
+                <div class="flex items-start gap-4 flex-1">
+                    <form asp-action="ToggleTamamlandi" asp-route-id="@todo.ToDoId" method="post">
+                        @Html.AntiForgeryToken()
+                        <input class="custom-checkbox mt-1 w-5 h-5 rounded-md border-outline-variant text-secondary focus:ring-secondary transition-all cursor-pointer appearance-none border-2"
+                               type="checkbox"
+                               onchange="this.form.submit()"
+                               checked="@todo.Tamamlandi" />
+                    </form>
+
+                    <div class="flex-1">
+                        <h3 class="font-body-lg text-body-lg text-on-surface font-semibold mb-1 @(todo.Tamamlandi ? "line-through opacity-50" : "")">
+                            @todo.Baslik
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            @if (todo.Onemli)
+                            {
+                                <span class="px-2 py-0.5 bg-error-container text-on-error-container text-[10px] font-bold uppercase rounded-full">ÖNEMLİ</span>
+                            }
+                            <span class="text-on-surface-variant font-label-md text-[11px] flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                                @todo.OlusturulmaTarihi.ToString("dd MMM, HH:mm")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <a asp-action="Edit" asp-route-id="@todo.ToDoId" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined">edit</span>
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@todo.ToDoId" class="p-2 text-on-surface-variant hover:text-error transition-colors">
+                        <span class="material-symbols-outlined">delete</span>
+                    </a>
+                </div>
+            </div>
+                    }
+                }
+            <!-- Empty State Illustration Placeholder -->
+            <div class="mt-stack-lg flex flex-col items-center justify-center text-center p-gutter">
+                <div class="w-48 h-48 mb-4 opacity-20">
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <!-- BottomNavBar -->
+
+    <script>
+            // Micro-interaction: Task completion visual feedback
+            document.querySelectorAll('.custom-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const title = this.closest('.task-card').querySelector('h3');
+                    if (this.checked) {
+                        title.classList.add('line-through', 'opacity-50');
+                    } else {
+                        title.classList.remove('line-through', 'opacity-50');
+                    }
+                });
+            });
+
+            // Simple filter switching logic
+            document.querySelectorAll('section button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('section button').forEach(b => {
+                        b.classList.remove('bg-primary', 'text-on-primary');
+                        b.classList.add('bg-surface-container', 'text-on-surface-variant');
+                    });
+                    this.classList.remove('bg-surface-container', 'text-on-surface-variant');
+                    this.classList.add('bg-primary', 'text-on-primary');
+                });
+            });
+    </script>
+
+
+</body></html>
